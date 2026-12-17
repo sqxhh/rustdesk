@@ -1066,7 +1066,13 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
     }
 }
 
+// 自行编译版：设为 false 可彻底关闭官方更新检查（不请求 api.rustdesk.com）。
+const ENABLE_OFFICIAL_SOFTWARE_UPDATE_CHECK: bool = false;
+
 pub fn check_software_update() {
+    if !ENABLE_OFFICIAL_SOFTWARE_UPDATE_CHECK {
+        return;
+    }
     if is_custom_client() {
         return;
     }
@@ -1186,6 +1192,9 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
 // Because the url is always `https://api.rustdesk.com/version/latest`.
 #[tokio::main(flavor = "current_thread")]
 pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
+    if !ENABLE_OFFICIAL_SOFTWARE_UPDATE_CHECK {
+        return Ok(());
+    }
     let (request, url) =
         hbb_common::version_check_request(hbb_common::VER_TYPE_RUSTDESK_CLIENT.to_string());
     let proxy_conf = Config::get_socks();
